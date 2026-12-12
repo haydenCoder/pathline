@@ -18,8 +18,25 @@ export function fresnelRadiusM(distanceA,distanceB,frequencyHz) {
 function checkAntenna(value,side) {
   if (!Number.isFinite(value) || value < 0 || value > 1000) throw new RangeError(`Antenna height ${side} must be between 0 and 1000 metres above the supplied point.`);
 }
+function resampleAlongSegments(points,step,limit) {
+  if (!Number.isFinite(step) || step <= 0) throw new RangeError('Sampling step must be finite and positive.');
+  if (!Number.isInteger(limit) || limit < 2 || limit > 16384) throw new RangeError('Analysis sample limit must be an integer from 2 to 16384.');
+  let needed=1;
+  for(let i=1;i<points.length;i++)needed+=Math.ceil((points[i].distanceM-points[i-1].distanceM)/step);
+  if(needed>limit)throw new RangeError('Sampling would exceed the bounded 16384-point analysis limit. Increase the target step.');
+  const result=[{...points[0],source:'supplied',interpolated:false}];
+  for(let i=1;i<points.length;i++){
+   const from=points[i-1],to=points[i],span=to.distanceM-from.distanceM,divisions=Math.ceil(span/step);
+   for(let part=1;part<=divisions;part++){
+    if(part===divisions){result.push({...to,source:'supplied',interpolated:false});continue;}
+    const fraction=part/divisions;
+    result.push({distanceM:from.distanceM+span*fraction,elevationM:from.elevationM+(to.elevationM-from.elevationM)*fraction,label:'',source:'interpolated',interpolated:true});
+   }
+  }
+  return result;
+}
 
-export function analyseProfile(points,{frequencyHz,antennaLeftM = 0,antennaRightM = antennaLeftM} = {}) {
+export function analyseProfile(points,{frequencyHz,antennaLeftM = 0,antennaRightM = antennaLeftM,samplingStepM,maxAnalysisSamples = 16384} = {}) {
   if (!Array.isArray(points) || points.length < 2 || points.length > 4096) throw new TypeError('Supply between two and 4096 ordered elevation points.');
   finitePositive(frequencyHz,'Frequency');
   checkAntenna(antennaLeftM,'at the first endpoint');
@@ -33,25 +50,23 @@ export function analyseProfile(points,{frequencyHz,antennaLeftM = 0,antennaRight
   }
   const total = points[points.length-1].distanceM;
   if (total <= 0) throw new RangeError('The path must have a nonzero distance and begin at the first endpoint.');
-  const first = points[0].elevationM + antennaLeftM;
-  const last = points[points.length-1].elevationM + antennaRightM;
-  const computed = points.map(p => {
-    const rayHeightM = first + (last-first) * (p.distanceM/total);
-    const radiusM = fresnelRadiusM(p.distanceM,total-p.distanceM,frequencyHz);
-    const verticalRayGapM = rayHeightM-p.elevationM;
-    const clearanceM = verticalRayGapM-radiusM;
-    return {...p,rayHeightM,radiusM,verticalRayGapM,clearanceM,
-      fresnelFraction:radiusM === 0 ? Infinity : verticalRayGapM/radiusM};
-  });
-  const inner = computed.slice(1,-1);
-  const critical = inner.length ? inner.reduce((worst,p) => p.fresnelFraction<worst.fresnelFraction?p:worst,inner[0]) : computed[0];
-  return {model:'flat-user-profile',points:computed,totalDistanceM:total,
-    referenceFreeSpaceLossDb:freeSpaceLossDb(total,frequencyHz),frequencyHz,
-    antennaLeftM,antennaRightM,
-    criticalPoint:critical,
-    minimumClearanceM:computed.reduce((min,p)=>Math.min(min,p.clearanceM),Infinity),
-    lineOfSightClear:computed.every(p=>p.verticalRayGapM>=0),
-    clearanceMet60Percent:inner.length ? inner.every(p=>p.fresnelFraction >= 0.6) : null};
+  const first=points[0].elevationM+antennaLeftM;
+   const last=points[points.length-1].elevationM+antennaRightM;
+   const geometry=p=>({rayHeightM:first+(last-first)*(p.distanceM/total),radiusM:fresnelRadiusM(p.distanceM,total-p.distanceM,frequencyHz)});
+   const measure=p=>{const {rayHeightM,radiusM}=geometry(p),verticalRayGapM=rayHeightM-p.elevationM,clearanceM=verticalRayGapM-radiusM;return {...p,rayHeightM,radiusM,verticalRayGapM,clearanceM,fresnelFraction:radiusM===0?Infinity:verticalRayGapM/radiusM};};
+   const computed=points.map(measure);
+   const sampled=samplingStepM===undefined?points:resampleAlongSegments(points,samplingStepM,maxAnalysisSamples);
+   const samples=sampled.map(measure),inner=samples.slice(1,-1);
+   const critical=inner.length?inner.reduce((worst,p)=>p.fresnelFraction<worst.fresnelFraction?p:worst,inner[0]):samples[0];
+   return {model:'flat-user-profile',points:computed,samples,totalDistanceM:total,
+     suppliedPointCount:points.length,analysedSampleCount:samples.length,interpolatedSampleCount:samples.length-points.length,
+     samplingStepM:samplingStepM??null,profileSampling:samplingStepM===undefined?'supplied-vertices-only':'piecewise-linear-segment-resampling',
+     referenceFreeSpaceLossDb:freeSpaceLossDb(total,frequencyHz),frequencyHz,
+     antennaLeftM,antennaRightM,
+     criticalPoint:critical,
+     minimumClearanceM:samples.reduce((min,p)=>Math.min(min,p.clearanceM),Infinity),
+     lineOfSightClear:computed.every(p=>p.verticalRayGapM>=0),
+     clearanceMet60Percent:inner.length?inner.every(p=>p.fresnelFraction>=0.6):null};
 }
 
 export function parseProfileCsv(text,{maxBytes = 256 * 1024,maxPoints = 4096} = {}) {

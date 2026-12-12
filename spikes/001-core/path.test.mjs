@@ -52,3 +52,15 @@ test('a profile with no interior samples reports that sixty-percent clearance ca
  const result=path.analyseProfile([{distanceM:0,elevationM:0},{distanceM:1000,elevationM:0}],{frequencyHz:100_000_000,antennaLeftM:5,antennaRightM:5});
  assert.equal(result.clearanceMet60Percent,null);
 });
+
+test('bounded segment sampling preserves supplied vertices and labels interpolated points',()=>{
+ const raw=[{distanceM:0,elevationM:0,label:'A ridge'},{distanceM:2500,elevationM:52,label:'hill'},{distanceM:5000,elevationM:0,label:'B endpoint'}];
+ const result=path.analyseProfile(raw,{frequencyHz:145_500_000,antennaLeftM:20,antennaRightM:20,samplingStepM:250});
+ assert.equal(result.points.length,3);assert.equal(result.samples?.length,21);
+ assert.equal(result.suppliedPointCount,3);assert.equal(result.interpolatedSampleCount,18);
+ assert.equal(result.samples[2].source,'interpolated');near(result.samples[2].elevationM,10.4);
+ assert.equal(result.samples[10].label,'hill');near(result.samples[10].clearanceM,result.minimumClearanceM);
+ near(result.samples[8].radiusM,path.fresnelRadiusM(2000,3000,145_500_000));
+ assert.throws(()=>path.analyseProfile(raw,{frequencyHz:145_500_000,antennaLeftM:20,antennaRightM:20,samplingStepM:0}),/sampling step|positive/i);
+ assert.throws(()=>path.analyseProfile([{distanceM:0,elevationM:0},{distanceM:100000,elevationM:0}],{frequencyHz:145_500_000,samplingStepM:1}),/sample|bounded|limit/i);
+});
