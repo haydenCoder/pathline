@@ -9,3 +9,8 @@
 /* Frequency-pair viewport regression */
 #profile-plot .fresnel-line{stroke:#6c6075;stroke-width:1.5;stroke-dasharray:3 5;opacity:.95}
 #profile-plot .comparison-line{stroke:#236a74;stroke-width:2.5;stroke-dasharray:none;opacity:.98}
+.grid select{display:block;width:100%;min-height:44px;background:#f9f7e9;border:1px solid #91a18b;border-radius:2px;color:#263d2a;padding:.35rem;font:inherit}
+.earth-factor[hidden],#effective-terrain-legend[hidden]{display:none!important}
+.effective-terrain-fill{fill:#eaded0}
+.effective-terrain-line{stroke:#ad763b;stroke-width:2;fill:none}
+#legend .effective-terrain::before{border-color:#ad763b}

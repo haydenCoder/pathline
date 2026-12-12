@@ -36,7 +36,7 @@ function resampleAlongSegments(points,step,limit) {
   return result;
 }
 
-export function analyseProfile(points,{frequencyHz,antennaLeftM = 0,antennaRightM = antennaLeftM,samplingStepM,maxAnalysisSamples = 16384} = {}) {
+export function analyseProfile(points,{frequencyHz,antennaLeftM = 0,antennaRightM = antennaLeftM,samplingStepM,maxAnalysisSamples = 16384,effectiveEarthRadiusFactor = null} = {}) {
   if (!Array.isArray(points) || points.length < 2 || points.length > 4096) throw new TypeError('Supply between two and 4096 ordered elevation points.');
   finitePositive(frequencyHz,'Frequency');
   checkAntenna(antennaLeftM,'at the first endpoint');
@@ -50,15 +50,20 @@ export function analyseProfile(points,{frequencyHz,antennaLeftM = 0,antennaRight
   }
   const total = points[points.length-1].distanceM;
   if (total <= 0) throw new RangeError('The path must have a nonzero distance and begin at the first endpoint.');
+  if(effectiveEarthRadiusFactor!==null && (!Number.isFinite(effectiveEarthRadiusFactor)||effectiveEarthRadiusFactor<1||effectiveEarthRadiusFactor>2))throw new RangeError('The bounded effective-Earth radius factor must be from 1 to 2, or null for the flat model.');
+  const earthModel=effectiveEarthRadiusFactor===null?null:{kFactor:effectiveEarthRadiusFactor,earthRadiusM:effectiveEarthRadiusFactor*6_371_000,approximation:'Positive parabolic effective-height bulge x(D-x)/(2*a_e) relative to the straight endpoint chord.'};
+  // This is a mathematical transformation of the supplied profile, not measured
+  // terrain or atmospheric refraction. Raw supplied elevation_m is retained.
+  const surface=p=>{const earthBulgeM=earthModel?p.distanceM*(total-p.distanceM)/(2*earthModel.earthRadiusM):0;return {...p,earthBulgeM,effectiveElevationM:p.elevationM+earthBulgeM};};
   const first=points[0].elevationM+antennaLeftM;
    const last=points[points.length-1].elevationM+antennaRightM;
    const geometry=p=>({rayHeightM:first+(last-first)*(p.distanceM/total),radiusM:fresnelRadiusM(p.distanceM,total-p.distanceM,frequencyHz)});
-   const measure=p=>{const {rayHeightM,radiusM}=geometry(p),verticalRayGapM=rayHeightM-p.elevationM,clearanceM=verticalRayGapM-radiusM;return {...p,rayHeightM,radiusM,verticalRayGapM,clearanceM,fresnelFraction:radiusM===0?Infinity:verticalRayGapM/radiusM};};
+   const measure=p=>{const point=surface(p),{rayHeightM,radiusM}=geometry(p),verticalRayGapM=rayHeightM-point.effectiveElevationM,clearanceM=verticalRayGapM-radiusM;return {...point,rayHeightM,radiusM,verticalRayGapM,clearanceM,fresnelFraction:radiusM===0?Infinity:verticalRayGapM/radiusM};};
    const computed=points.map(measure);
    const sampled=samplingStepM===undefined?points:resampleAlongSegments(points,samplingStepM,maxAnalysisSamples);
    const samples=sampled.map(measure),inner=samples.slice(1,-1);
    const critical=inner.length?inner.reduce((worst,p)=>p.fresnelFraction<worst.fresnelFraction?p:worst,inner[0]):samples[0];
-   return {model:'flat-user-profile',points:computed,samples,totalDistanceM:total,
+   return {model:earthModel?'effective-earth-radius-profile':'flat-user-profile',earthModel,points:computed,samples,totalDistanceM:total,
      suppliedPointCount:points.length,analysedSampleCount:samples.length,interpolatedSampleCount:samples.length-points.length,
      samplingStepM:samplingStepM??null,profileSampling:samplingStepM===undefined?'supplied-vertices-only':'piecewise-linear-segment-resampling',
      referenceFreeSpaceLossDb:freeSpaceLossDb(total,frequencyHz),frequencyHz,
@@ -106,7 +111,7 @@ export function analyseFrequencyPair(points,{frequencyHz,comparisonFrequencyHz,.
  if(frequencyHz===comparisonFrequencyHz)throw new RangeError('The two comparison frequencies must be different.');
  const primary=analyseProfile(points,{...options,frequencyHz});
  const comparison=analyseProfile(points,{...options,frequencyHz:comparisonFrequencyHz});
- return {model:'flat-user-profile-frequency-comparison',primary,comparison,
+ return {model:primary.earthModel?'effective-earth-radius-frequency-comparison':'flat-user-profile-frequency-comparison',earthModel:primary.earthModel,primary,comparison,
   comparisonMetrics:{
    freeSpaceLossDeltaDb:comparison.referenceFreeSpaceLossDb-primary.referenceFreeSpaceLossDb,
    minimumClearanceDeltaM:comparison.minimumClearanceM-primary.minimumClearanceM

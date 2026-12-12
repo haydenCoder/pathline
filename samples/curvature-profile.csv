@@ -1,0 +1,4 @@
+distance_m,elevation_m,label
+0,0,Endpoint A
+25000,100,Central synthetic ridge
+50000,0,Endpoint B
