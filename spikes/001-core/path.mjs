@@ -95,3 +95,20 @@ export function parseProfileCsv(text,{maxBytes = 256 * 1024,maxPoints = 4096} = 
   return rows;
 
 }
+
+
+// Compare exactly two explicitly selected frequencies. Terrain, endpoints and
+// user-supplied/interpolated distances are retained; frequency changes only
+// the existing Fresnel and free-space calculations, not coverage claims.
+export function analyseFrequencyPair(points,{frequencyHz,comparisonFrequencyHz,...options}={}) {
+ finitePositive(frequencyHz,'Frequency');
+ finitePositive(comparisonFrequencyHz,'Comparison frequency');
+ if(frequencyHz===comparisonFrequencyHz)throw new RangeError('The two comparison frequencies must be different.');
+ const primary=analyseProfile(points,{...options,frequencyHz});
+ const comparison=analyseProfile(points,{...options,frequencyHz:comparisonFrequencyHz});
+ return {model:'flat-user-profile-frequency-comparison',primary,comparison,
+  comparisonMetrics:{
+   freeSpaceLossDeltaDb:comparison.referenceFreeSpaceLossDb-primary.referenceFreeSpaceLossDb,
+   minimumClearanceDeltaM:comparison.minimumClearanceM-primary.minimumClearanceM
+  }};
+}
