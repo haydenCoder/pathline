@@ -1,0 +1,4 @@
+distance_m,elevation_m,label
+0,0,A ridge
+2500,52,hill
+5000,0,B endpoint
