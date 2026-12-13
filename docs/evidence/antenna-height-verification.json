@@ -1,0 +1,58 @@
+{
+  "expectedHeightM": 35.194354745298014,
+  "candidate": {
+    "path": "docs/evidence/antenna-height-candidate.json",
+    "applied": false,
+    "accepted": {
+      "antennaLeftM": 0,
+      "antennaRightM": 0,
+      "frequencyHz": 100000000,
+      "samplingStepM": 25,
+      "earthModel": null
+    }
+  },
+  "applied": {
+    "path": "docs/evidence/antenna-height-applied.json",
+    "applied": true,
+    "requiredHeights": [
+      35.19439697265625,
+      35.19439697265625
+    ],
+    "minimumClearanceM": -3.462860936173774,
+    "rawElevations": [
+      0,
+      30,
+      0
+    ],
+    "schema": "pathline.prototype.5"
+  },
+  "invalid": {
+    "applyDisabled": true,
+    "message": "Height search error: Target Fresnel fraction must be a finite number from 0 to 2. Accepted geometry and input heights were not changed.",
+    "plotSame": true,
+    "rawSame": true,
+    "heights": [
+      35.19439697265625,
+      35.19439697265625
+    ],
+    "metricsSame": true
+  },
+  "comparison": {
+    "comparisonVisible": true,
+    "comparisonLegend": true,
+    "comparisonCurves": 2,
+    "primaryCurves": 2,
+    "changed": true
+  },
+  "layout": {
+    "width": 390,
+    "scrollWidth": 390,
+    "fieldsetWidth": 332,
+    "role": "status",
+    "live": "polite"
+  },
+  "images": [
+    "pathline-height-candidate-desktop.png",
+    "pathline-height-applied-mobile.png"
+  ]
+}

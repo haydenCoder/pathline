@@ -1,0 +1,47 @@
+{
+  "schema": "pathline.manual-edit-race-verification.1",
+  "url": "http://127.0.0.1:5198/?parent-race-final=0.5",
+  "browser": {
+    "product": "Chrome/145.0.7632.6",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.0.0 Safari/537.36",
+    "jsVersion": "14.5.201.2"
+  },
+  "fixture": "Real bundled synthetic-profile.csv with deliberate 500 ms browser-side fetch/File.arrayBuffer delays",
+  "notMeasurement": "Synthetic CSV only; no terrain survey, tower recommendation or radio-communication evidence",
+  "manualCsv": "distance_m,elevation_m,label\n0,14,newer manual start\n60,23,newer manual middle\n100,17,newer manual end",
+  "delayedExampleFetch": {
+    "started": true,
+    "completed": true,
+    "manualCsvPreserved": true,
+    "acceptedSvgUnchanged": true,
+    "source": "Manual CSV edits"
+  },
+  "delayedFileRead": {
+    "started": true,
+    "completed": true,
+    "selectedFile": [
+      {
+        "name": "synthetic-profile.csv",
+        "size": 72
+      }
+    ],
+    "manualCsvPreserved": true,
+    "acceptedSvgUnchanged": true,
+    "source": "Manual CSV edits"
+  },
+  "viewport": {
+    "width": 1280,
+    "client": 1280,
+    "scroll": 1280
+  },
+  "note": "Public DOM/file/fetch behavior only; private module state was neither inspected nor modified.",
+  "screenshot": {
+    "path": "docs/images/manual-edit-retained.png",
+    "bytes": 232154,
+    "width": 1280,
+    "height": 2067,
+    "repositoryPath": "docs/images/manual-edit-retained.png",
+    "sha256": "74a2f98b2394564a302eb5bc75f0c52852f5ea0ed5b90c402339c703c5509677"
+  },
+  "networkScope": "Loopback-only local verification; the capture URL is not a durable public service."
+}

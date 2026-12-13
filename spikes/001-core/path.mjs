@@ -115,5 +115,44 @@ export function analyseFrequencyPair(points,{frequencyHz,comparisonFrequencyHz,.
   comparisonMetrics:{
    freeSpaceLossDeltaDb:comparison.referenceFreeSpaceLossDb-primary.referenceFreeSpaceLossDb,
    minimumClearanceDeltaM:comparison.minimumClearanceM-primary.minimumClearanceM
-  }};
-}
+   }};
+   }
+
+   // Search only the antenna heights above the supplied endpoints. The terrain,
+   // point elevations and frequency are unchanged; this is not a structural tower
+   // calculation, a terrain survey or permission to install an antenna.
+   export function solveAntennaHeightForClearance(points,{frequencyHz,antennaLeftM=0,antennaRightM=antennaLeftM,mode='both',targetFresnelFraction=.6,searchCeilingM=1000,...options}={}) {
+   if(!['both','left','right'].includes(mode))throw new TypeError('Choose both, left or right for antenna-height adjustment.');
+   if(!Number.isFinite(targetFresnelFraction)||targetFresnelFraction<0||targetFresnelFraction>2)throw new RangeError('Target Fresnel fraction must be a finite number from 0 to 2.');
+   if(!Number.isFinite(searchCeilingM)||searchCeilingM<0||searchCeilingM>1000)throw new RangeError('Height search ceiling must be a finite value from 0 to 1000 metres above each supplied endpoint.');
+   const toleranceMeters=.001;
+   const evaluate=(left,right)=>analyseProfile(points,{...options,frequencyHz,antennaLeftM:left,antennaRightM:right});
+   const baseline=evaluate(antennaLeftM,antennaRightM);
+   const metadata={model:baseline.earthModel?'effective-earth-antenna-height-search':'flat-antenna-height-search',searchMethod:'monotonic-bisection',mode,searchCeilingM,targetFresnelFraction,heightToleranceMeters:toleranceMeters,
+   earthModel:baseline.earthModel,originalAntennaLeftM:antennaLeftM,originalAntennaRightM:antennaRightM,
+   baseMinimumClearanceM:baseline.minimumClearanceM,totalDistanceM:baseline.totalDistanceM,frequencyHz};
+   const unavailable=status=>({...metadata,status,additionalLeftM:null,additionalRightM:null,
+   requiredLeftM:null,requiredRightM:null,additionalHeightM:null,evaluatedMinimumClearanceM:null,
+   limitation:'Computed antenna heights above supplied endpoints only. No structural, zoning, foundation, equipment-authorization or safe-installation assessment.'});
+   if(baseline.samples.length<3)return unavailable('insufficient-profile-samples');
+   const meets=analysis=>analysis.samples.slice(1,-1).every(point=>point.fresnelFraction>=targetFresnelFraction);
+   const solution=(analysis,left,right,extra,iterations)=>({...metadata,status:'solved',iterations,additionalLeftM:left-antennaLeftM,additionalRightM:right-antennaRightM,requiredLeftM:left,requiredRightM:right,additionalHeightM:extra,
+   evaluatedMinimumClearanceM:analysis.minimumClearanceM,clearanceMetTarget:true,
+   limitation:'Computed antenna heights above supplied endpoints only. No structural, zoning, foundation, equipment-authorization or safe-installation assessment.'});
+   if(antennaLeftM>searchCeilingM||antennaRightM>searchCeilingM)return unavailable('base-height-exceeds-search-ceiling');
+   const maximumAddition=mode==='both'?searchCeilingM-Math.max(antennaLeftM,antennaRightM):mode==='left'?searchCeilingM-antennaLeftM:searchCeilingM-antennaRightM;
+   if(meets(baseline))return solution(baseline,antennaLeftM,antennaRightM,0,0);
+   const at=addition=>{
+   const left=antennaLeftM+(mode==='both'||mode==='left'?addition:0),right=antennaRightM+(mode==='both'||mode==='right'?addition:0);
+   return {analysis:evaluate(left,right),left,right};
+   };
+   if(!meets(at(maximumAddition).analysis))return unavailable('unachievable-within-search-bound');
+   let low=0,high=maximumAddition,iterations=0;
+   while(high-low>toleranceMeters&&iterations<48){
+   const middle=(low+high)/2;
+   if(meets(at(middle).analysis))high=middle;else low=middle;
+   iterations++;
+   }
+   const result=at(high);
+   return solution(result.analysis,result.left,result.right,high,iterations);
+   }

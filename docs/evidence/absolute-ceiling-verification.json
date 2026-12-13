@@ -1,0 +1,144 @@
+{
+  "schema": "pathline.absolute-ceiling-verification.1",
+  "model": "Synthetic flat/hill profile planning only; not terrain surveying, structural tower advice, installation permission, frequency authorization or radio measurements",
+  "cases": [
+    {
+      "case": "already-clear profile with supplied heights above absolute ceiling",
+      "result": {
+        "model": "flat-antenna-height-search",
+        "searchMethod": "monotonic-bisection",
+        "mode": "both",
+        "searchCeilingM": 5,
+        "targetFresnelFraction": 0.6,
+        "heightToleranceMeters": 0.001,
+        "earthModel": null,
+        "originalAntennaLeftM": 10,
+        "originalAntennaRightM": 12,
+        "baseMinimumClearanceM": 2.342742091169976,
+        "totalDistanceM": 100,
+        "frequencyHz": 100000000,
+        "status": "base-height-exceeds-search-ceiling",
+        "additionalLeftM": null,
+        "additionalRightM": null,
+        "requiredLeftM": null,
+        "requiredRightM": null,
+        "additionalHeightM": null,
+        "evaluatedMinimumClearanceM": null,
+        "limitation": "Computed antenna heights above supplied endpoints only. No structural, zoning, foundation, equipment-authorization or safe-installation assessment."
+      }
+    },
+    {
+      "case": "one-sided search with unchanged opposite endpoint above absolute ceiling",
+      "result": {
+        "model": "flat-antenna-height-search",
+        "searchMethod": "monotonic-bisection",
+        "mode": "left",
+        "searchCeilingM": 10,
+        "targetFresnelFraction": 0.6,
+        "heightToleranceMeters": 0.001,
+        "earthModel": null,
+        "originalAntennaLeftM": 0,
+        "originalAntennaRightM": 11,
+        "baseMinimumClearanceM": -33.157257908830026,
+        "totalDistanceM": 100,
+        "frequencyHz": 100000000,
+        "status": "base-height-exceeds-search-ceiling",
+        "additionalLeftM": null,
+        "additionalRightM": null,
+        "requiredLeftM": null,
+        "requiredRightM": null,
+        "additionalHeightM": null,
+        "evaluatedMinimumClearanceM": null,
+        "limitation": "Computed antenna heights above supplied endpoints only. No structural, zoning, foundation, equipment-authorization or safe-installation assessment."
+      }
+    },
+    {
+      "case": "ordinary clear profile at permitted absolute bound retains zero addition",
+      "result": {
+        "model": "flat-antenna-height-search",
+        "searchMethod": "monotonic-bisection",
+        "mode": "both",
+        "searchCeilingM": 12,
+        "targetFresnelFraction": 0.6,
+        "heightToleranceMeters": 0.001,
+        "earthModel": null,
+        "originalAntennaLeftM": 10,
+        "originalAntennaRightM": 12,
+        "baseMinimumClearanceM": 2.342742091169976,
+        "totalDistanceM": 100,
+        "frequencyHz": 100000000,
+        "status": "solved",
+        "iterations": 0,
+        "additionalLeftM": 0,
+        "additionalRightM": 0,
+        "requiredLeftM": 10,
+        "requiredRightM": 12,
+        "additionalHeightM": 0,
+        "evaluatedMinimumClearanceM": 2.342742091169976,
+        "clearanceMetTarget": true,
+        "limitation": "Computed antenna heights above supplied endpoints only. No structural, zoning, foundation, equipment-authorization or safe-installation assessment."
+      }
+    },
+    {
+      "case": "insufficient one-sided absolute ceiling reports unachievable without fabricated heights",
+      "result": {
+        "model": "flat-antenna-height-search",
+        "searchMethod": "monotonic-bisection",
+        "mode": "left",
+        "searchCeilingM": 10,
+        "targetFresnelFraction": 0.6,
+        "heightToleranceMeters": 0.001,
+        "earthModel": null,
+        "originalAntennaLeftM": 0,
+        "originalAntennaRightM": 10,
+        "baseMinimumClearanceM": -33.657257908830026,
+        "totalDistanceM": 100,
+        "frequencyHz": 100000000,
+        "status": "unachievable-within-search-bound",
+        "additionalLeftM": null,
+        "additionalRightM": null,
+        "requiredLeftM": null,
+        "requiredRightM": null,
+        "additionalHeightM": null,
+        "evaluatedMinimumClearanceM": null,
+        "limitation": "Computed antenna heights above supplied endpoints only. No structural, zoning, foundation, equipment-authorization or safe-installation assessment."
+      }
+    },
+    {
+      "case": "ordinary both-endpoint solution stays bounded and meets every interior target fraction",
+      "result": {
+        "model": "flat-antenna-height-search",
+        "searchMethod": "monotonic-bisection",
+        "mode": "both",
+        "searchCeilingM": 1000,
+        "targetFresnelFraction": 0.6,
+        "heightToleranceMeters": 0.001,
+        "earthModel": null,
+        "originalAntennaLeftM": 0,
+        "originalAntennaRightM": 0,
+        "baseMinimumClearanceM": -38.657257908830026,
+        "totalDistanceM": 100,
+        "frequencyHz": 100000000,
+        "status": "solved",
+        "iterations": 20,
+        "additionalLeftM": 35.19439697265625,
+        "additionalRightM": 35.19439697265625,
+        "requiredLeftM": 35.19439697265625,
+        "requiredRightM": 35.19439697265625,
+        "additionalHeightM": 35.19439697265625,
+        "evaluatedMinimumClearanceM": -3.462860936173774,
+        "clearanceMetTarget": true,
+        "limitation": "Computed antenna heights above supplied endpoints only. No structural, zoning, foundation, equipment-authorization or safe-installation assessment."
+      },
+      "reconstructed": {
+        "sampleCount": 5,
+        "minimumInteriorFresnelFraction": 0.6000048776828275,
+        "rawElevations": [
+          0,
+          30,
+          0
+        ]
+      }
+    }
+  ]
+}
