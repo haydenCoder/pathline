@@ -4,7 +4,15 @@ A local geometric profile tool for supplied terrain elevations, endpoint antenna
 
 ## Current status
 
-Research prototype 0.5.0. Its mathematical core and browser workflows have been exercised with synthetic profiles and invalid CSV. The bundled hill is not surveyed terrain or a field-tested radio link. This is not a completed ten-hour-claim, map service, propagation forecast, or approved reward claim.
+Research prototype 0.6.0. Its mathematical core and browser workflows have been exercised with synthetic profiles and invalid CSV. The bundled hill is not surveyed terrain or a field-tested radio link. This is not a completed ten-hour-claim, map service, propagation forecast, or approved reward claim.
+
+## 0.6.0 standalone SVG geometry report
+
+The new **Download portable SVG** button copies the accepted displayed terrain, direct-ray and Fresnel SVG geometry into a separate UTF-8 XML file. Its two-dimensional paths, circles, coordinates and profile labels are read from the accepted browser chart rather than recalculated independently. Optional second-frequency curves and the selected geometric model are preserved; computed style values are copied into a standalone report with model/source captions and an expanded footer. An unapplied height-search candidate is not presented as the accepted geometry.
+
+`pathline-profile.svg` uses `image/svg+xml` and contains no account, backend, external asset, script, link or event-handler dependency. Every label and source string is XML-escaped. The serializer accepts only the drawn SVG element/attribute subset, rejects scripts, references, executable CSS and unsupported controls, and limits output to 32,768 elements, 16 nesting levels and 8 MiB. Empty/unaccepted plots, missing/zero/nonfinite shape geometry, malformed or non-drawing paths, and plots with no drawable shape cannot produce a purported valid report. Export errors retain the preceding accepted geometry and JSON state. Text `x`/`y` values are first validated with the explicit SVG space/tab/carriage-return/line-feed numeric grammar; only the portable copy's text coordinates then use canonical finite numeric strings so native SVG coordinate lists retain the validated positions. This numeric canonicalization is limited to the serializer's text-coordinate map entries: source DOM attributes, path data and other shape attributes do not pass through it.
+
+This is a portable way to share a calculated profile figure. It is not a measured terrain survey, coverage or propagation prediction, measured refraction, tower-structure validation, frequency authorization, or proof that an antenna solution was installed. Current JSON uses `pathline.prototype.6` or `pathline.prototype.6.frequency-comparison` for the corresponding accepted model. The complete current suite is **42 tests**, including XML escaping, disallowed-content rejection and application wiring. Actual native artifacts are `docs/evidence/pathline-profile.svg`, `docs/evidence/portable-svg-analysis.json`, and `docs/evidence/portable-svg-verification.json`, with standalone rendering in `docs/images/pathline-portable-svg.png`. These were generated from the accepted browser model, not manually authored measurement diagrams.
 
 ## 0.4.0 optional effective-Earth geometry
 
@@ -24,7 +32,7 @@ A candidate is separate from accepted geometry. Apply is disabled until a valid 
 
 For the synthetic 100 m profile with a 30 m midpoint hill, 100 MHz, 25 m target sampling and zero original antenna heights, the computed additional height is **35.19439697265625 m at both ends**. The analytical midpoint result is approximately **35.194354745298014 m**. At 60%, every interior sampling point meets the target while the full lower-Fresnel minimum remains **−3.462860936173774 m**. The raw elevations remain `[0, 30, 0]`; candidate-only downloads retain accepted antenna heights of 0/0 m before Apply.
 
-The actual regenerated candidate and applied JSON downloads are `docs/evidence/antenna-height-candidate.json` and `antenna-height-applied.json`, both at schema `pathline.prototype.5`. Real browser checks also verify comparison redraw, invalid-target preservation, mode clearing and a 390 px page with a 332 px control fieldset. The full suite is **26 tests**. This geometry is above the supplied endpoints only—not terrain surveying, structural/zoning/foundation/safety evaluation, a physical tower recommendation, or frequency authorization.
+The actual regenerated candidate and applied JSON downloads are `docs/evidence/antenna-height-candidate.json` and `antenna-height-applied.json`, both at schema `pathline.prototype.5`. Real browser checks also verify comparison redraw, invalid-target preservation, mode clearing and a 390 px page with a 332 px control fieldset. At prototype **0.5.0**, the suite was **26 tests**. This geometry is above the supplied endpoints only—not terrain surveying, structural/zoning/foundation/safety evaluation, a physical tower recommendation, or frequency authorization.
 
 ## What works
 
@@ -36,7 +44,7 @@ The actual regenerated candidate and applied JSON downloads are `docs/evidence/a
 - Allows a target sampling step of 1–10000 metres along supplied profile segments, while always retaining every original vertex. Reports supplied and interpolated sample counts so derived terrain is not confused with survey data. The bounded analysis covers at most 16,384 samples.
 - Optionally compares a second user-entered frequency on the same supplied profile, antenna heights, distance and sampling step. It shows both Fresnel curves and their metrics on one report; the straight-ray geometry and vertical gap are identical because frequency does not alter the entered flat-profile ray.
 - For the bundled profile, comparing **145.5 MHz** with **200 MHz** gives the calculated free-space difference **+2.7633 dB** and minimum-clearance difference **+7.4635 m**. Each calculation uses the same 21 samples, including 18 interpolated samples.
-- Exports the calculation as local JSON. A pair uses `pathline.prototype.5.frequency-comparison` with separate primary/comparison results and signed comparison metrics; single-frequency exports remain supported. Invalid comparison frequencies and rejected CSV/sampling inputs preserve the last valid view. Original computed supplied vertices are under `points`; denser interpreted calculations are under `samples`.
+- Exports the calculation as local JSON. A pair uses `pathline.prototype.6.frequency-comparison` with separate primary/comparison results and signed comparison metrics; single-frequency exports remain supported. Invalid comparison frequencies and rejected CSV/sampling inputs preserve the last valid view. Original computed supplied vertices are under `points`; denser interpreted calculations are under `samples`.
 
 For the bundled three-vertex hill profile at **145.5 MHz**, with 20 m antennas at both endpoints, the computed reference free-space loss is about **89.6844 dB**. The midpoint first-Fresnel radius is **50.7497 m** and the reported minimum clearance is **−82.7497 m**. These are calculations for those exact supplied values, not actual path measurements.
 
@@ -51,9 +59,9 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/`, choose **Use synthetic hill profile**, or enter/import your own metric CSV.
 
-`npm test` currently runs 26 tests covering free-space loss, Fresnel geometry, obstacle and clear-path examples, interpolation, frequency-pair reuse of path geometry, and CSV/frequency validation. `npm run probe` evaluates and writes the bundled synthetic profile.
+`npm test` currently runs 42 tests covering free-space loss, Fresnel geometry, obstacle and clear-path examples, interpolation, frequency-pair reuse of path geometry, and CSV/frequency validation. `npm run probe` evaluates and writes the bundled synthetic profile.
 
-Real Chromium checks covered computed plot annotations, actual terrain/ray/Fresnel curve geometry, the sampling-step error path, a JSON download with separate supplied/derived arrays, invalid-profile rejection with last-valid-view preservation, desktop/mobile layout, two-frequency curves with distinct legend styling, comparison-off mode, and active-paired-view recovery after an invalid second frequency. Captures are in `docs/images/`; the actual downloaded pair report is `docs/evidence/frequency-comparison.json`. Those checks are separate from the 26-test suite, which additionally covers the optional effective-Earth calculation and its validation.
+Real Chromium checks covered computed plot annotations, actual terrain/ray/Fresnel curve geometry, the sampling-step error path, a JSON download with separate supplied/derived arrays, invalid-profile rejection with last-valid-view preservation, desktop/mobile layout, two-frequency curves with distinct legend styling, comparison-off mode, and active-paired-view recovery after an invalid second frequency. Captures are in `docs/images/`; the actual downloaded pair report is `docs/evidence/frequency-comparison.json`. Those checks are separate from the 42-test suite, which additionally covers the optional effective-Earth calculation and its validation.
 
 New captures: `docs/images/antenna-height-candidate.png` and `antenna-height-applied-mobile.png`, with corresponding real browser/download evidence in `docs/evidence/antenna-height-verification.json`.
 

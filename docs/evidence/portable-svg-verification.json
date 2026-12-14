@@ -1,0 +1,46 @@
+{
+  "mainSvg": {
+    "parseErrors": 0,
+    "pathCount": 18,
+    "viewBox": "0 0 850 630",
+    "dangerous": 0,
+    "labels": [
+      "Pathline: calculated accepted geometry",
+      "145.5 MHz / comparison 200 MHz; effective Earth k=1.333333",
+      "Source: curvature-profile.csv / synthetic profile, not surveyed terrain",
+      "User-supplied elevations and calculated geometry, not measured terrain or coverage.",
+      "No terrain survey, measured refraction, structural validation or frequency authorization."
+    ]
+  },
+  "acceptedGeometryPathsMatch": true,
+  "criticalEscaping": {
+    "errors": 0,
+    "scripts": 0,
+    "critical": "A <script>alert(1)</script> & minimum",
+    "rawContainsScriptTag": false,
+    "containsEscaped": true,
+    "containsAmp": true
+  },
+  "criticalDownload": "pathline-profile.svg",
+  "criticalDownloadBytes": 9629,
+  "mobileLayout": {
+    "width": 390,
+    "pageWidth": 390,
+    "buttonHeight": 44,
+    "buttonRight": 361,
+    "status": "Downloaded the accepted displayed geometry as a standalone SVG. It is not a measured field survey."
+  },
+  "jsonSchema": "pathline.prototype.6.frequency-comparison",
+  "fieldVerificationRequired": true,
+  "standaloneScreenshot": "docs/images/pathline-portable-svg.png",
+  "files": {
+    "pathline-profile.svg": 13513,
+    "pathline-svg-standalone.png": 97924,
+    "pathline-analysis.json": 15335
+  },
+  "downloadArtifacts": {
+    "SVG": "docs/evidence/pathline-profile.svg",
+    "JSON": "docs/evidence/portable-svg-analysis.json"
+  },
+  "provenance": "Actual native Chromium SVG and JSON downloads plus decoded standalone Blob SVG rendering. Synthetic geometry, not a terrain survey or radio measurement."
+}
