@@ -4,7 +4,15 @@ A local geometric profile tool for supplied terrain elevations, endpoint antenna
 
 ## Current status
 
-Research prototype 0.6.0. Its mathematical core and browser workflows have been exercised with synthetic profiles and invalid CSV. The bundled hill is not surveyed terrain or a field-tested radio link. This is not a completed ten-hour-claim, map service, propagation forecast, or approved reward claim.
+Research prototype 0.7.0. Its mathematical core and browser workflows have been exercised with synthetic profiles and invalid CSV. The bundled hill is not surveyed terrain or a field-tested radio link. This is not a completed ten-hour-claim, map service, propagation forecast, or approved reward claim.
+
+## 0.7.0 worst-clearance summary
+
+A new panel names the interior calculated sample with the **least first-Fresnel clearance in metres** on the accepted analysis: its distance along the profile, whether it is a supplied point or an interpolated sample, its label when present, its computed clearance, and its Fresnel radius. The plot marks that sample with a dashed ring and a "Worst clearance" caption. The summary is a geometric reference over the accepted samples only; it is not an obstruction survey, terrain survey or coverage prediction, and it is separate from the existing fraction-based critical point, which picks the lowest clearance-to-radius ratio instead and can select a different sample.
+
+For the bundled three-vertex hill at 145.5 MHz with 250 m sampling, both summaries agree on the labelled hill vertex at 2500 m with **−82.74974463734782 m** of clearance, so the CSV lists one `worst-clearance` row. A separate synthetic four-vertex case where the metre-based pick (2000 m, "mid hill") differs from the ratio-based pick (1000 m, "quarter hill") is covered by tests, and the export then adds a `fraction-critical` row for the differing sample. The native CSV download (`pathline-worst-clearance.csv`) carries a scoped header comment and neutralises label rows that a spreadsheet could otherwise read as formulas. JSON exports record `worstClearancePoint` on every analysis at schema `pathline.prototype.7` (or `pathline.prototype.7.frequency-comparison` for pairs), each frequency of a pair carrying its own worst interior sample on the shared geometry. Analyses without interior calculated samples expose no worst-clearance summary, panel or CSV row rather than fabricating one, and failed exports retain the preceding accepted chart and JSON state.
+
+Actual artifacts are `docs/evidence/worst-clearance-analysis.json`, `docs/evidence/worst-clearance-summary.csv`, `docs/evidence/worst-clearance-verification.json`, and deployed-page captures in `docs/images/worst-clearance-desktop.png` and `docs/images/worst-clearance-mobile.png`. At prototype **0.7.0**, the suite is **55 tests**, including worst-sample selection, export rejection, spreadsheet-prefix neutralisation, pair behaviour and UI wiring. This is not a measured terrain survey, propagation prediction, measured refraction, obstruction measurement, tower-structure validation, frequency authorization, or proof that an antenna solution was installed.
 
 ## 0.6.0 standalone SVG geometry report
 
@@ -59,9 +67,11 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/`, choose **Use synthetic hill profile**, or enter/import your own metric CSV.
 
-`npm test` currently runs 42 tests covering free-space loss, Fresnel geometry, obstacle and clear-path examples, interpolation, frequency-pair reuse of path geometry, and CSV/frequency validation. `npm run probe` evaluates and writes the bundled synthetic profile.
+`npm test` currently runs 55 tests covering free-space loss, Fresnel geometry, obstacle and clear-path examples, interpolation, frequency-pair reuse of path geometry, CSV/frequency validation, the optional effective-Earth calculation and its validation, and the worst-clearance summary with its exports. `npm run probe` evaluates and writes the bundled synthetic profile.
 
-Real Chromium checks covered computed plot annotations, actual terrain/ray/Fresnel curve geometry, the sampling-step error path, a JSON download with separate supplied/derived arrays, invalid-profile rejection with last-valid-view preservation, desktop/mobile layout, two-frequency curves with distinct legend styling, comparison-off mode, and active-paired-view recovery after an invalid second frequency. Captures are in `docs/images/`; the actual downloaded pair report is `docs/evidence/frequency-comparison.json`. Those checks are separate from the 42-test suite, which additionally covers the optional effective-Earth calculation and its validation.
+Real Chromium checks covered computed plot annotations, actual terrain/ray/Fresnel curve geometry, the sampling-step error path, a JSON download with separate supplied/derived arrays, invalid-profile rejection with last-valid-view preservation, desktop/mobile layout, two-frequency curves with distinct legend styling, comparison-off mode, active-paired-view recovery after an invalid second frequency, and the 0.7.0 worst-clearance panel and ring on the deployed page. Captures are in `docs/images/`; the actual downloaded pair report is `docs/evidence/frequency-comparison.json`. Those checks are separate from the 55-test suite, which additionally covers the optional effective-Earth calculation and its validation.
+
+New captures: `docs/images/worst-clearance-desktop.png` and `docs/images/worst-clearance-mobile.png`, with corresponding real export evidence in `docs/evidence/worst-clearance-verification.json`.
 
 New captures: `docs/images/antenna-height-candidate.png` and `antenna-height-applied-mobile.png`, with corresponding real browser/download evidence in `docs/evidence/antenna-height-verification.json`.
 

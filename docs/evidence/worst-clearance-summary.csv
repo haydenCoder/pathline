@@ -1,0 +1,3 @@
+# Pathline worst-clearance summary: geometric reference calculation on the accepted supplied/interpolated samples; not a terrain survey, propagation prediction, refraction measurement, obstruction survey or frequency authorization.
+role,distance_m,elevation_m,source,label,ray_height_m,fresnel_radius_m,vertical_ray_gap_m,clearance_m,fresnel_fraction
+worst-clearance,2500,52,supplied,hill,20,50.74974463734782,-32,-82.74974463734782,-0.6305450446828558

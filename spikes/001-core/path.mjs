@@ -60,15 +60,20 @@ export function analyseProfile(points,{frequencyHz,antennaLeftM = 0,antennaRight
    const geometry=p=>({rayHeightM:first+(last-first)*(p.distanceM/total),radiusM:fresnelRadiusM(p.distanceM,total-p.distanceM,frequencyHz)});
    const measure=p=>{const point=surface(p),{rayHeightM,radiusM}=geometry(p),verticalRayGapM=rayHeightM-point.effectiveElevationM,clearanceM=verticalRayGapM-radiusM;return {...point,rayHeightM,radiusM,verticalRayGapM,clearanceM,fresnelFraction:radiusM===0?Infinity:verticalRayGapM/radiusM};};
    const computed=points.map(measure);
-   const sampled=samplingStepM===undefined?points:resampleAlongSegments(points,samplingStepM,maxAnalysisSamples);
+   const sampled=samplingStepM===undefined?points.map(point=>({...point,source:'supplied',interpolated:false})):resampleAlongSegments(points,samplingStepM,maxAnalysisSamples);
    const samples=sampled.map(measure),inner=samples.slice(1,-1);
    const critical=inner.length?inner.reduce((worst,p)=>p.fresnelFraction<worst.fresnelFraction?p:worst,inner[0]):samples[0];
+   // Worst metre-based clearance over interior calculated samples only. This is
+   // a geometric reference summary of the accepted samples, not a field survey,
+   // a propagation prediction or an obstruction measurement.
+   const worstClearancePoint=inner.length?inner.reduce((worst,p)=>p.clearanceM<worst.clearanceM?p:worst,inner[0]):null;
    return {model:earthModel?'effective-earth-radius-profile':'flat-user-profile',earthModel,points:computed,samples,totalDistanceM:total,
      suppliedPointCount:points.length,analysedSampleCount:samples.length,interpolatedSampleCount:samples.length-points.length,
      samplingStepM:samplingStepM??null,profileSampling:samplingStepM===undefined?'supplied-vertices-only':'piecewise-linear-segment-resampling',
      referenceFreeSpaceLossDb:freeSpaceLossDb(total,frequencyHz),frequencyHz,
      antennaLeftM,antennaRightM,
      criticalPoint:critical,
+     worstClearancePoint,
      minimumClearanceM:samples.reduce((min,p)=>Math.min(min,p.clearanceM),Infinity),
      lineOfSightClear:computed.every(p=>p.verticalRayGapM>=0),
      clearanceMet60Percent:inner.length?inner.every(p=>p.fresnelFraction>=0.6):null};

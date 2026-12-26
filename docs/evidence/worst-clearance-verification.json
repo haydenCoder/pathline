@@ -1,0 +1,53 @@
+{
+  "feature": "Worst-clearance summary panel with SVG highlight and native CSV/JSON export",
+  "version": "0.7.0",
+  "definition": {
+    "scope": "interior calculated samples only, on the last accepted analysis",
+    "selection": "the interior sample with the least signed clearanceM (ray gap minus first-Fresnel radius)",
+    "relationToCriticalPoint": "The existing criticalPoint picks the least fresnelFraction (ratio); the worst-clearance point picks the least clearance in metres. The two picks can differ."
+  },
+  "verification": {
+    "suite": "npm test (node --test --test-concurrency=1 spikes/*/*.test.mjs)",
+    "testsBefore": 42,
+    "testsAfter": 55,
+    "allGreen": true,
+    "newTests": [
+      "spikes/003-worst-clearance/worst-clearance.test.mjs (8 cases)",
+      "spikes/003-worst-clearance/ui-wiring.test.mjs (5 cases)"
+    ]
+  },
+  "bundledFixtureResult": {
+    "profile": "samples/synthetic-profile.csv (0/0, 2500/52, 5000/0; synthetic, not surveyed terrain)",
+    "options": {
+      "frequencyHz": 145500000,
+      "antennaLeftM": 20,
+      "antennaRightM": 20,
+      "samplingStepM": 250
+    },
+    "worstClearancePoint": {
+      "distanceM": 2500,
+      "elevationM": 52,
+      "source": "supplied",
+      "label": "hill",
+      "rayHeightM": 20,
+      "radiusM": 50.74974463734782,
+      "verticalRayGapM": -32,
+      "clearanceM": -82.74974463734782,
+      "fresnelFraction": -0.6305450446828558
+    },
+    "criticalPointDistanceM": 2500,
+    "sameSampleHere": true,
+    "distinctPickVerifiedSeparately": true
+  },
+  "artifacts": {
+    "jsonExport": "docs/evidence/worst-clearance-analysis.json",
+    "csvExport": "docs/evidence/worst-clearance-summary.csv",
+    "schema": "pathline.prototype.7.frequency-comparison",
+    "screenshots": [
+      "docs/images/worst-clearance-desktop.png",
+      "docs/images/worst-clearance-mobile.png"
+    ]
+  },
+  "screenshots": "Captured from the deployed https://haydencoder.github.io/pathline/ after the Pages deploy, exercising the new worst-clearance panel and ring; see the images for actual rendered output.",
+  "provenance": "Generated from the actual spike modules and the deployed page; synthetic fixture geometry only. Not a terrain survey, obstruction survey, propagation prediction, refraction measurement or frequency authorization."
+}
