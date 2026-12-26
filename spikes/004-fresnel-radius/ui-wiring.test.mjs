@@ -16,7 +16,7 @@ test('the radius table ships as an ordinary HTML table in a scrollable container
  assert.match(tag('radius-table'),/<table\b/i);
  assert.match(tag('radius-table-body'),/<tbody\b/i);
  assert.match(html,/class="radius-table-wrap"/,'the table must sit inside the scrollable wrapper');
- const body=html.slice(html.indexOf('id="radius-table-panel"'),html.indexOf('id="frequency-comparison"'));
+ const body=html.slice(html.indexOf('id="radius-table-panel"'),html.lastIndexOf('</section>'));
  for(const column of ['Distance (m)','Elevation (m)','Source','Label','Ray height (m)','Clearance (m)','Fresnel radius (m)','60% margin (m)'])assert.ok(body.includes(column),`missing column header ${column}`);
  assert.match(body,/scope="col"/,'column headers must be scoped for accessibility');
  assert.match(body,/60% margin is the ray gap minus 0\.6 of the first-Fresnel radius/i,'the margin definition must be stated');
