@@ -4,7 +4,15 @@ A local geometric profile tool for supplied terrain elevations, endpoint antenna
 
 ## Current status
 
-Research prototype 0.7.0. Its mathematical core and browser workflows have been exercised with synthetic profiles and invalid CSV. The bundled hill is not surveyed terrain or a field-tested radio link. This is not a completed ten-hour-claim, map service, propagation forecast, or approved reward claim.
+Research prototype 0.8.0. Its mathematical core and browser workflows have been exercised with synthetic profiles and invalid CSV. The bundled hill is not surveyed terrain or a field-tested radio link. This is not a completed ten-hour-claim, map service, propagation forecast, or approved reward claim.
+
+## 0.8.0 per-point Fresnel radius table
+
+A new table lists every **interior calculated sample** of the accepted analysis for the selected frequency: distance, elevation, supplied/interpolated source, label, ray height, clearance, first-Fresnel radius, and a 60% margin (the ray gap minus 0.6 of that radius). The table is ordinary HTML inside a scrollable, height-bounded container, rows whose Fresnel radius exceeds their clearance are marked, and the plot connects those sample positions with a dashed marker line plus a count caption. This is a geometric reference table over the accepted samples, not a terrain survey, propagation prediction, refraction measurement or frequency authorization; endpoints have zero radius and are excluded.
+
+For the bundled three-vertex hill at 145.5 MHz with 250 m sampling, the table has **19 rows** and all 19 interior samples have their radius beyond the ray gap (negative clearance), from 22.1213 m of radius at 250 m to the labelled hill vertex at 2500 m with radius **50.74974463734782 m**, clearance **−82.74974463734782 m** and margin **−62.44984678240868 m**. The native CSV download (`pathline-fresnel-radii.csv`) carries a scoped header comment and neutralises formula-like labels; JSON exports add the `fresnelRadiusTable` rows at schema `pathline.prototype.8` (or `pathline.prototype.8.frequency-comparison` for pairs), each frequency of a pair keeping its own radii on the shared geometry. Profiles without interior calculated samples expose no table, and a failed table recalculation or export retains the preceding accepted table and JSON state.
+
+Actual artifacts are `docs/evidence/fresnel-radius-analysis.json`, `docs/evidence/fresnel-radius-table.csv`, `docs/evidence/fresnel-radius-verification.json`, and deployed-page captures in `docs/images/fresnel-radius-desktop.png` and `docs/images/fresnel-radius-mobile.png`. At prototype **0.8.0**, the suite is **68 tests**, including row coverage, formula checks, malformed-input rejection, CSV neutralisation, effective-Earth values, pair behaviour and UI wiring. This is not a measured terrain survey, propagation prediction, measured refraction, obstruction measurement, tower-structure validation, frequency authorization, or proof that an antenna solution was installed.
 
 ## 0.7.0 worst-clearance summary
 
@@ -67,11 +75,11 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/`, choose **Use synthetic hill profile**, or enter/import your own metric CSV.
 
-`npm test` currently runs 55 tests covering free-space loss, Fresnel geometry, obstacle and clear-path examples, interpolation, frequency-pair reuse of path geometry, CSV/frequency validation, the optional effective-Earth calculation and its validation, and the worst-clearance summary with its exports. `npm run probe` evaluates and writes the bundled synthetic profile.
+`npm test` currently runs 68 tests covering free-space loss, Fresnel geometry, obstacle and clear-path examples, interpolation, frequency-pair reuse of path geometry, CSV/frequency validation, the optional effective-Earth calculation and its validation, the worst-clearance summary with its exports, and the per-point Fresnel radius table with its exports. `npm run probe` evaluates and writes the bundled synthetic profile.
 
-Real Chromium checks covered computed plot annotations, actual terrain/ray/Fresnel curve geometry, the sampling-step error path, a JSON download with separate supplied/derived arrays, invalid-profile rejection with last-valid-view preservation, desktop/mobile layout, two-frequency curves with distinct legend styling, comparison-off mode, active-paired-view recovery after an invalid second frequency, and the 0.7.0 worst-clearance panel and ring on the deployed page. Captures are in `docs/images/`; the actual downloaded pair report is `docs/evidence/frequency-comparison.json`. Those checks are separate from the 55-test suite, which additionally covers the optional effective-Earth calculation and its validation.
+Real Chromium checks covered computed plot annotations, actual terrain/ray/Fresnel curve geometry, the sampling-step error path, a JSON download with separate supplied/derived arrays, invalid-profile rejection with last-valid-view preservation, desktop/mobile layout, two-frequency curves with distinct legend styling, comparison-off mode, active-paired-view recovery after an invalid second frequency, the 0.7.0 worst-clearance panel and ring, and the 0.8.0 radius table, exceeding-marker and CSV on the deployed page. Captures are in `docs/images/`; the actual downloaded pair report is `docs/evidence/frequency-comparison.json`. Those checks are separate from the 68-test suite, which additionally covers the optional effective-Earth calculation and its validation.
 
-New captures: `docs/images/worst-clearance-desktop.png` and `docs/images/worst-clearance-mobile.png`, with corresponding real export evidence in `docs/evidence/worst-clearance-verification.json`.
+New captures: `docs/images/fresnel-radius-desktop.png` and `docs/images/fresnel-radius-mobile.png`, with corresponding real export evidence in `docs/evidence/fresnel-radius-verification.json`.
 
 New captures: `docs/images/antenna-height-candidate.png` and `antenna-height-applied-mobile.png`, with corresponding real browser/download evidence in `docs/evidence/antenna-height-verification.json`.
 

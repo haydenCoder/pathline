@@ -1,0 +1,61 @@
+{
+  "feature": "Per-point first-Fresnel radius table with exceeding-clearance plot marker and native CSV export",
+  "version": "0.8.0",
+  "definition": {
+    "scope": "every interior calculated sample of the accepted analysis at the selected frequency",
+    "columns": [
+      "distanceM",
+      "elevationM",
+      "source",
+      "label",
+      "rayHeightM",
+      "clearanceM",
+      "fresnelRadiusM",
+      "margin60M"
+    ],
+    "margin60M": "ray gap minus 0.6 of the first-Fresnel radius at that sample",
+    "plotMarker": "a dashed line connects the surface at every interior sample whose Fresnel radius exceeds its clearance (clearanceM < 0), with a count caption"
+  },
+  "verification": {
+    "suite": "npm test (node --test --test-concurrency=1 spikes/*/*.test.mjs)",
+    "testsBefore": 55,
+    "testsAfter": 68,
+    "allGreen": true,
+    "newTests": [
+      "spikes/004-fresnel-radius/radius-table.test.mjs (9 cases)",
+      "spikes/004-fresnel-radius/ui-wiring.test.mjs (4 cases)"
+    ]
+  },
+  "bundledFixtureResult": {
+    "profile": "samples/synthetic-profile.csv (0/0, 2500/52, 5000/0; synthetic, not surveyed terrain)",
+    "options": {
+      "frequencyHz": 145500000,
+      "antennaLeftM": 20,
+      "antennaRightM": 20,
+      "samplingStepM": 250
+    },
+    "rowCount": 19,
+    "exceedingSamples": 19,
+    "hillRow": {
+      "distanceM": 2500,
+      "elevationM": 52,
+      "source": "supplied",
+      "label": "hill",
+      "rayHeightM": 20,
+      "clearanceM": -82.74974463734782,
+      "fresnelRadiusM": 50.74974463734782,
+      "margin60M": -62.449846782408684
+    }
+  },
+  "artifacts": {
+    "jsonExport": "docs/evidence/fresnel-radius-analysis.json",
+    "csvExport": "docs/evidence/fresnel-radius-table.csv",
+    "schema": "pathline.prototype.8.frequency-comparison",
+    "screenshots": [
+      "docs/images/fresnel-radius-desktop.png",
+      "docs/images/fresnel-radius-mobile.png"
+    ]
+  },
+  "screenshots": "Captured from the deployed https://haydencoder.github.io/pathline/ after the Pages deploy, exercising the radius table, plot marker and CSV download; see the images for actual rendered output.",
+  "provenance": "Generated from the actual spike modules and the deployed page; synthetic fixture geometry only. Not a terrain survey, propagation prediction, refraction measurement or frequency authorization."
+}
