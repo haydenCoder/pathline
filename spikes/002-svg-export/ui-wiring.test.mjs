@@ -12,8 +12,8 @@ test('the accepted Pathline plot has a real portable SVG control and serializer 
  assert.match(html,/getComputedStyle\.bind\(window\)/);
  assert.match(html,/type:'image\/svg\+xml;charset=utf-8'/);
  assert.match(html,/pathline-profile\.svg/);
- assert.match(html,/PROTOTYPE 0\.8/);
- assert.match(html,/pathline\.prototype\.8/);
+ assert.match(html,/PROTOTYPE 0\.9/);
+ assert.match(html,/pathline\.prototype\.9/);
 });
 
 function svgDownloadHarness(render){

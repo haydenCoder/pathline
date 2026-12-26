@@ -50,7 +50,7 @@ test('worst-clearance CSV serialization rejects results without a bound interior
  assert.ok(summary,'the UI must import the spike serializer directly');
 });
 
-test('version markers match the 0.8 release in the shipped page',()=>{
- assert.match(html,/PROTOTYPE 0\.8/);
- assert.match(html,/pathline\.prototype\.8/);
+test('version markers match the 0.9 release in the shipped page',()=>{
+ assert.match(html,/PROTOTYPE 0\.9/);
+ assert.match(html,/pathline\.prototype\.9/);
 });
